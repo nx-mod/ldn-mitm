@@ -22,6 +22,13 @@
 ams::Result SetLogging(u32 enabled);
 ams::Result GetLogging(u32 *enabled);
 
+// Reads the persisted on/off setting (sdmc:/ldn_mitm_logging.flag, written by
+// SetLogging -- see debug.cpp) and applies it to the in-memory flag. Call
+// once at startup, BEFORE ams::log::Initialize(), so a setting the user
+// toggled off in the ldnmitm_config overlay on a previous boot stays off
+// instead of resetting to the g_logging_enabled default every reboot.
+void LoadLoggingSetting();
+
 namespace ams::log
 {
     void LogFormatImpl(const char *fmt, ...);

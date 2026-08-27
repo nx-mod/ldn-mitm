@@ -32,6 +32,7 @@ extern "C" {
 }
 
 #include "ldnmitm_service.hpp"
+#include "debug.hpp"
 
 namespace ams {
 
@@ -241,6 +242,11 @@ namespace ams {
     }
 
     void Main() {
+        // Restore whatever logging on/off setting was last set via the
+        // ldnmitm_config overlay (../../overlay/source/main.cpp's Logging
+        // toggle) BEFORE log::Initialize() reads g_logging_enabled -- see
+        // debug.cpp's LoadLoggingSetting/PersistLoggingSetting.
+        ::LoadLoggingSetting();
         R_ABORT_UNLESS(log::Initialize());
         LogFormat("main");
 
