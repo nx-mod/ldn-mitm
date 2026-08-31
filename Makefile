@@ -1,7 +1,7 @@
 KIPS := ldn_mitm
 NROS := ldnmitm_config
 
-SUBFOLDERS := Atmosphere-libs/libstratosphere $(KIPS) $(NROS) overlay
+SUBFOLDERS := ../atmosphere-libs/libstratosphere $(KIPS) $(NROS) overlay
 
 TOPTARGETS := all clean
 
@@ -16,7 +16,7 @@ $(TOPTARGETS): PACK
 $(SUBFOLDERS):
 	$(MAKE) -C $@ $(MAKECMDGOALS)
 
-$(KIPS): Atmosphere-libs/libstratosphere
+$(KIPS): ../atmosphere-libs/libstratosphere
 
 #---------------------------------------------------------------------------------
 PACK: $(SUBFOLDERS)
