@@ -368,7 +368,15 @@ class Overlay : public tsl::Overlay {
 public:
     virtual void initServices() override {
         g_state = State::Uninit;
-        tsl::hlp::doWithSmSession([&] {
+        // tsl::loop<Overlay>() already wraps this ENTIRE initServices() call
+        // in its own tsl::hlp::doWithSmSession (see tesla.hpp) -- sm: is
+        // already alive for the whole function. This used to additionally
+        // wrap just the ldn:u fetch in its own nested doWithSmSession, whose
+        // smExit() at the end left sm: torn down for everything below it,
+        // including the nifmInitialize()/etc. calls this port added. That
+        // combination is what actually crashed the console on real
+        // hardware -- removed the redundant nesting entirely.
+        [&] {
             Result rc;
 
             rc = smGetService(&g_ldnSrv, "ldn:u");
@@ -389,7 +397,7 @@ public:
             }
 
             g_state = State::Loaded;
-        });
+        }();
 
         // Ported from LANHelperOverlay::initServices() -- required by the
         // LAN Play IP-management screens above (ipglobal.cpp, lanhelper.h,
