@@ -794,6 +794,28 @@ namespace ams::mitm::ldn {
         originalMtu = networkProfile.ip_setting_data.mtu;
         networkProfile.ip_setting_data.mtu = 1500;
 
+        // nifmGetCurrentNetworkProfile() typically masks the saved passphrase
+        // on read; if this write-back round-trips an empty passphrase for a
+        // secured network, newer firmware may reject the write where older
+        // firmware silently accepted it. Logging plaintext here at explicit
+        // user request, on their own console, their own network.
+        const size_t pass_len = strnlen(reinterpret_cast<const char *>(networkProfile.wireless_setting_data.passphrase), sizeof(networkProfile.wireless_setting_data.passphrase));
+
+        LogFormat("nifmSetNetworkProfile attempt: name=\"%.63s\" ssid_len=%u ssid=\"%.32s\" pass_len=%zu pass=\"%.65s\" "
+                  "unk50=%u unk54=%u unk58=%u unk59=%u mtu %u->1500 uuid=%02x%02x%02x%02x-%02x%02x-%02x%02x-%02x%02x-%02x%02x%02x%02x%02x%02x",
+                  networkProfile.network_name,
+                  (unsigned)networkProfile.wireless_setting_data.ssid_len,
+                  networkProfile.wireless_setting_data.ssid,
+                  pass_len,
+                  networkProfile.wireless_setting_data.passphrase,
+                  (unsigned)networkProfile.unk_x50, (unsigned)networkProfile.unk_x54,
+                  (unsigned)networkProfile.unk_x58, (unsigned)networkProfile.unk_x59,
+                  (unsigned)originalMtu,
+                  networkProfile.uuid.uuid[0], networkProfile.uuid.uuid[1], networkProfile.uuid.uuid[2], networkProfile.uuid.uuid[3],
+                  networkProfile.uuid.uuid[4], networkProfile.uuid.uuid[5], networkProfile.uuid.uuid[6], networkProfile.uuid.uuid[7],
+                  networkProfile.uuid.uuid[8], networkProfile.uuid.uuid[9], networkProfile.uuid.uuid[10], networkProfile.uuid.uuid[11],
+                  networkProfile.uuid.uuid[12], networkProfile.uuid.uuid[13], networkProfile.uuid.uuid[14], networkProfile.uuid.uuid[15]);
+
         rc = nifmSetNetworkProfile(&networkProfile, &networkProfile.uuid);
         if (R_FAILED(rc))
         {
